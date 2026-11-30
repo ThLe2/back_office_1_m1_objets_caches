@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Objets cachés — Back office 1</title>
+<style>
+:root{--prune:#8C1E70;--prune-fonce:#5E1349;--prune-clair:#F4E6EE;--accent:#C77BAA;
+ --vert:#283C28;--gris:#3C3C3C;--gris-moyen:#8A7A85;--filet:#E8DCE5;--creme:#FAF6F8;
+ --ok:#2F7A4F;--ko:#B23B3B;--amb:#B5852A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--gris);font-family:"Nunito","Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px 60px}
+header.bandeau{background:var(--prune-fonce);color:#fff;padding:18px 0;border-bottom:4px solid var(--accent)}
+header.bandeau .wrap{padding-bottom:0}
+.chapitre{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#EAD3E3}
+.chapitre span{color:var(--accent);margin:0 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.sous{color:#EAD3E3;font-size:14.5px;margin:0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--prune-fonce);margin:34px 0 0;padding-bottom:8px;border-bottom:2px solid var(--filet)}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:15px;color:var(--vert);margin:20px 0 8px;letter-spacing:.02em}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px 22px;margin:18px 0;box-shadow:0 1px 2px rgba(94,19,73,.05)}
+.enc{background:var(--prune-clair);border-left:5px solid var(--prune);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0;font-size:15.2px}
+.enc .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--prune-fonce);margin-bottom:6px}
+.enc.al{background:#FBF4F4;border-left-color:var(--ko)}.enc.al .t{color:var(--ko)}
+.enc.ci{background:#FCF8F0;border-left-color:var(--amb)}.enc.ci .t{color:#8A6418}
+.enc.okb{background:#F1F8F3;border-left-color:var(--ok)}.enc.okb .t{color:var(--ok)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.tri>div,.duo>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:14px 15px;font-size:14.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.tri .h,.duo .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13.5px;text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.8px;background:#fff}
+th,td{border:1px solid var(--filet);padding:9px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--prune-clair);color:var(--prune-fonce);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap}
+b,strong{color:var(--vert)}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--prune);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--prune-fonce)}
+.btn.sec{background:#fff;color:var(--prune);border:2px solid var(--prune)}
+.btn:disabled{background:#B9A9B4;cursor:default}
+.btn.valide{background:var(--ok)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+.score{font-weight:800;color:var(--prune-fonce);font-size:17px}
+.fige{pointer-events:none}
+.mail{background:#fff;border:1px solid var(--filet);border-radius:8px;font-size:14.8px;margin:12px 0}
+.mail .tete{background:var(--prune-clair);padding:8px 14px;border-radius:8px 8px 0 0;font-size:13.5px;color:var(--prune-fonce)}
+.mail .corps{padding:12px 16px}
+textarea{width:100%;min-height:90px;font-family:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--filet);border-radius:8px}
+textarea:disabled{background:#F7F2F5}
+.modele{display:none}
+.modele.vu{display:block}
+.coche label{display:block;padding:4px 0;cursor:pointer}
+footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 18px 12px;border-top:1px solid var(--filet);margin-top:44px}
+@media(max-width:640px){.duo,.tri{grid-template-columns:1fr}h1{font-size:22px}}
+
+.scene-w{position:relative;background:#fff;border:1px solid var(--filet);border-radius:10px;overflow:hidden}
+#scene{display:block;width:100%;height:auto}
+.obj{cursor:pointer}
+.obj.trouve{filter:drop-shadow(0 0 4px #2F7A4F)}
+.obj.rate{animation:clign 1s infinite}
+@keyframes clign{50%{opacity:.25}}
+.cibles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.cibles div{background:#fff;border:1px solid var(--filet);border-radius:8px;padding:8px 12px;font-size:14.5px}
+.cibles div.ok{border-color:#A9D5B6;background:#F1F8F3;color:var(--ok);font-weight:700}
+.cibles div.rate{border-color:#E9C98B;background:#FCF8F0;color:#8A6418}
+.cibles div .r{display:block;font-weight:600;font-size:13.5px;color:var(--ko)}
+@media(max-width:640px){.cibles{grid-template-columns:1fr}}</style></head>
+<body>
+<header class="bandeau"><div class="wrap">
+ <div class="chapitre">Back office 1 <span>/</span> Module 1</div><h1>Objets cachés</h1><p class="sous">Un bureau à explorer, des objets et des risques à repérer</p>
+</div></header>
+<div class="wrap">
+<div class="carte"><p>Voici le bureau d’un conseiller du service client de Maison Ardent, parti en pause. Retrouvez les <b>8 éléments</b> de la liste en cliquant dessus.
+<b>Quatre d’entre eux sont des risques</b> : repérez-les, ils reviendront dans la suite de la journée.</p>
+<div class="enc ci"><span class="t">Ce que l’exercice entraîne</span>Le <b>sens du détail</b> : voir ce qui ne devrait pas être là, avant que cela ne pose problème.</div>
+<div class="scene-w"><svg viewBox="0 0 900 520" id="scene" role="img" aria-label="Un bureau de back office">
+<rect width="900" height="520" fill="#EFE6EC"/><rect y="360" width="900" height="160" fill="#D9CDD5"/>
+<rect x="640" y="40" width="200" height="130" fill="#DCEBF5" stroke="#BFAFBA" stroke-width="6"/><line x1="740" y1="40" x2="740" y2="170" stroke="#BFAFBA" stroke-width="4"/>
+<!-- plante (leurre) -->
+<rect x="20" y="262" width="44" height="48" fill="#B07A57"/><ellipse cx="42" cy="245" rx="34" ry="28" fill="#6E9B6A"/><ellipse cx="28" cy="226" rx="16" ry="20" fill="#5D8A5A"/>
+<!-- bureau -->
+<rect x="0" y="310" width="900" height="26" fill="#8C6A52"/><rect x="40" y="336" width="18" height="150" fill="#6F523F"/><rect x="842" y="336" width="18" height="150" fill="#6F523F"/>
+<!-- calendrier -->
+<g class="obj" data-id="calendrier"><rect x="70" y="40" width="120" height="120" fill="#fff" stroke="#8A7A85" stroke-width="2"/><rect x="70" y="40" width="120" height="26" fill="#B23B3B"/>
+<text x="130" y="59" font-size="14" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">MARS</text>
+<g fill="#BFAFBA"><rect x="78.0" y="72" width="11" height="11"/><rect x="93.5" y="72" width="11" height="11"/><rect x="109.0" y="72" width="11" height="11"/><rect x="124.5" y="72" width="11" height="11"/><rect x="140.0" y="72" width="11" height="11"/><rect x="155.5" y="72" width="11" height="11"/><rect x="171.0" y="72" width="11" height="11"/><rect x="78.0" y="88" width="11" height="11"/><rect x="93.5" y="88" width="11" height="11"/><rect x="109.0" y="88" width="11" height="11"/><rect x="124.5" y="88" width="11" height="11"/><rect x="140.0" y="88" width="11" height="11"/><rect x="155.5" y="88" width="11" height="11"/><rect x="171.0" y="88" width="11" height="11"/><rect x="78.0" y="104" width="11" height="11"/><rect x="93.5" y="104" width="11" height="11"/><rect x="109.0" y="104" width="11" height="11"/><rect x="124.5" y="104" width="11" height="11"/><rect x="140.0" y="104" width="11" height="11"/><rect x="155.5" y="104" width="11" height="11"/><rect x="171.0" y="104" width="11" height="11"/><rect x="78.0" y="120" width="11" height="11"/><rect x="93.5" y="120" width="11" height="11"/><rect x="109.0" y="120" width="11" height="11"/><rect x="124.5" y="120" width="11" height="11"/><rect x="140.0" y="120" width="11" height="11"/><rect x="155.5" y="120" width="11" height="11"/><rect x="171.0" y="120" width="11" height="11"/><rect x="78.0" y="136" width="11" height="11"/><rect x="93.5" y="136" width="11" height="11"/><rect x="109.0" y="136" width="11" height="11"/></g></g>
+<!-- écran : session ouverte -->
+<g class="obj" data-id="session"><rect x="300" y="110" width="270" height="180" rx="8" fill="#2E2A33"/><rect x="314" y="124" width="242" height="148" fill="#F4F7FA"/>
+<rect x="314" y="124" width="242" height="18" fill="#5E1349"/><text x="320" y="137" font-size="10" fill="#fff" font-family="Arial">Session ouverte · poste 12</text>
+<rect x="326" y="152" width="140" height="8" fill="#C9D3DD"/><rect x="326" y="168" width="200" height="8" fill="#C9D3DD"/><rect x="326" y="184" width="170" height="8" fill="#C9D3DD"/>
+<rect x="326" y="206" width="92" height="40" fill="#E4E9EF"/><rect x="428" y="206" width="112" height="40" fill="#E4E9EF"/>
+<rect x="420" y="290" width="30" height="20" fill="#3B3640"/><rect x="380" y="305" width="110" height="6" fill="#3B3640"/></g>
+<!-- post-it -->
+<g class="obj" data-id="postit"><rect x="536" y="250" width="46" height="42" fill="#F7E36B" transform="rotate(8 559 271)"/>
+<text x="540" y="268" font-size="8.5" fill="#5A4A12" font-family="Arial" transform="rotate(8 559 271)">mdp :</text>
+<text x="540" y="281" font-size="8.5" fill="#5A4A12" font-family="Arial" transform="rotate(8 559 271)">Soleil59!</text></g>
+<!-- clavier (leurre) -->
+<rect x="330" y="318" width="210" height="16" rx="3" fill="#CFC6CC"/>
+<!-- agrafeuse -->
+<g class="obj" data-id="agrafeuse"><rect x="190" y="292" width="74" height="14" rx="5" fill="#4A4A55"/><path d="M190 292 Q226 270 264 290 L264 294 L190 296 Z" fill="#7A2A5E"/></g>
+<!-- téléphone personnel -->
+<g class="obj" data-id="telephone"><rect x="110" y="290" width="54" height="20" rx="4" fill="#24212A" transform="rotate(-6 137 300)"/>
+<rect x="114" y="293" width="46" height="14" rx="2" fill="#7FB3E0" transform="rotate(-6 137 300)"/>
+<circle cx="158" cy="287" r="7" fill="#B23B3B"/><text x="158" y="290.5" font-size="9" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">9</text></g>
+<!-- casque -->
+<g class="obj" data-id="casque"><path d="M600 300 Q620 250 650 300" fill="none" stroke="#3E3A44" stroke-width="7"/><rect x="592" y="294" width="16" height="16" rx="5" fill="#3E3A44"/><rect x="642" y="294" width="16" height="16" rx="5" fill="#3E3A44"/></g>
+<!-- tasse (leurre) -->
+<rect x="268" y="286" width="22" height="24" rx="3" fill="#fff" stroke="#BFAFBA"/><path d="M290 292 q10 6 0 12" fill="none" stroke="#BFAFBA" stroke-width="3"/>
+<!-- tampon dateur -->
+<g class="obj" data-id="tampon"><rect x="676" y="296" width="40" height="14" fill="#3E3A44"/><rect x="690" y="270" width="12" height="26" fill="#8C1E70"/><circle cx="696" cy="266" r="8" fill="#5E1349"/></g>
+<!-- dossier client ouvert -->
+<g class="obj" data-id="dossier"><path d="M728 300 L790 292 L852 300 L852 312 L728 312 Z" fill="#E7B85C"/>
+<rect x="736" y="286" width="50" height="22" fill="#fff" transform="rotate(-4 761 297)"/><rect x="794" y="286" width="50" height="22" fill="#fff" transform="rotate(4 819 297)"/>
+<text x="742" y="299" font-size="7" fill="#5E1349" font-family="Arial" font-weight="bold" transform="rotate(-4 761 297)">DOSSIER CLIENT</text>
+<rect x="800" y="296" width="36" height="3" fill="#BFAFBA" transform="rotate(4 819 297)"/><rect x="800" y="301" width="28" height="3" fill="#BFAFBA" transform="rotate(4 819 297)"/></g>
+<!-- chaise vide -->
+<rect x="390" y="380" width="120" height="16" rx="6" fill="#5E1349" opacity=".75"/><rect x="444" y="396" width="12" height="70" fill="#5E1349" opacity=".75"/>
+</svg></div>
+<p class="score" id="compteur">0 / 8 éléments trouvés</p>
+<div class="cibles" id="cibles"></div>
+<div class="actions"><button class="btn" id="valider" onclick="valider()">J’ai terminé</button><button class="btn sec" id="rejouer" onclick="location.reload()" style="display:none">Recommencer l’exercice</button></div>
+<div id="fin" style="display:none" class="enc okb"><span class="t">Exercice terminé</span><span id="bilan"></span><span style="display:block;margin-top:8px;font-weight:700;color:var(--prune-fonce)">Vous pouvez maintenant valider l’étape dans le portail.</span></div></div>
+<footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</div>
+<script>const OBJ=[{"id": "agrafeuse", "lb": "Une agrafeuse", "risque": false, "ex": ""}, {"id": "tampon", "lb": "Un tampon dateur", "risque": false, "ex": ""}, {"id": "casque", "lb": "Un casque audio", "risque": false, "ex": ""}, {"id": "calendrier", "lb": "Un calendrier", "risque": false, "ex": ""}, {"id": "postit", "lb": "Un post-it avec un mot de passe", "risque": true, "ex": "Un mot de passe ne s’écrit jamais : il se mémorise."}, {"id": "dossier", "lb": "Un dossier client ouvert sur le bureau vide", "risque": true, "ex": "Le dossier se range dès que l’on quitte son poste : protection des données."}, {"id": "telephone", "lb": "Un téléphone personnel qui affiche des notifications", "risque": true, "ex": "Une source de distraction : il se range pendant le traitement."}, {"id": "session", "lb": "Une session ouverte sur l’écran, poste abandonné", "risque": true, "ex": "On verrouille sa session à chaque départ du poste."}];const ci=document.getElementById('cibles');let n=0;
+OBJ.forEach(o=>{const d=document.createElement('div');d.id='c_'+o.id;d.textContent=o.lb;ci.appendChild(d)});
+document.querySelectorAll('.obj').forEach(g=>g.addEventListener('click',()=>{if(document.getElementById('scene').classList.contains('fige'))return;
+ const o=OBJ.find(x=>x.id===g.dataset.id);if(!o||g.classList.contains('trouve'))return;g.classList.add('trouve');n++;
+ const d=document.getElementById('c_'+o.id);d.className='ok';d.innerHTML='✓ '+o.lb+(o.risque?'<span class="r">Risque : '+o.ex+'</span>':'');
+ document.getElementById('compteur').textContent=n+' / 8 éléments trouvés';if(n===8)valider();}));
+function valider(){document.getElementById('scene').classList.add('fige');let r=0;
+ OBJ.forEach(o=>{const g=document.querySelector('.obj[data-id="'+o.id+'"]');if(!g.classList.contains('trouve')){g.classList.add('rate');
+  const d=document.getElementById('c_'+o.id);d.className='rate';d.innerHTML='À voir : '+o.lb+(o.risque?'<span class="r">Risque : '+o.ex+'</span>':'');r++}});
+ const v=document.getElementById('valider');v.disabled=true;v.textContent='Exercice validé';v.classList.add('valide');
+ document.getElementById('fin').style.display='block';
+ document.getElementById('bilan').textContent=(r?('Vous avez trouvé '+n+' éléments sur 8 ; ceux qui manquent clignotent dans la scène. '):'Les 8 éléments sont trouvés. ')+'Retenez les quatre risques : mot de passe écrit, dossier laissé ouvert, téléphone personnel, session non verrouillée.';
+ document.getElementById('rejouer').style.display='inline-flex';}</script>
+</body></html>
