@@ -122,6 +122,13 @@ footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 1
 <div id="fin" style="display:none" class="enc okb"><span class="t">Exercice terminé</span><span id="bilan"></span><span style="display:block;margin-top:8px;font-weight:700;color:var(--prune-fonce)">Vous pouvez maintenant valider l’étape dans le portail.</span></div></div>
 <footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
 </div>
+<script>/* TMK jeu v1 (28/12/2026) : envoie le résultat d'une partie terminée au portail du LMS.
+   Hors du portail, sans effet. Score indicatif, jamais compté dans la note. */
+(function(){var t0=null;
+['pointerdown','keydown'].forEach(function(n){addEventListener(n,function(){if(t0===null)t0=Date.now()},true)});
+window.tmkPartie=function(score,total,detail,duree){try{
+ if(duree==null)duree=t0===null?0:Math.round((Date.now()-t0)/1000);t0=null;
+ if(parent!==window)parent.postMessage({type:'tmk-jeu',v:1,score:score,total:total,duree_s:duree,detail:detail||{}},'*')}catch(e){}}})();</script>
 <script>const OBJ=[{"id": "agrafeuse", "lb": "Une agrafeuse", "risque": false, "ex": ""}, {"id": "tampon", "lb": "Un tampon dateur", "risque": false, "ex": ""}, {"id": "casque", "lb": "Un casque audio", "risque": false, "ex": ""}, {"id": "calendrier", "lb": "Un calendrier", "risque": false, "ex": ""}, {"id": "postit", "lb": "Un post-it avec un mot de passe", "risque": true, "ex": "Un mot de passe ne s’écrit jamais : il se mémorise."}, {"id": "dossier", "lb": "Un dossier client ouvert sur le bureau vide", "risque": true, "ex": "Le dossier se range dès que l’on quitte son poste : protection des données."}, {"id": "telephone", "lb": "Un téléphone personnel qui affiche des notifications", "risque": true, "ex": "Une source de distraction : il se range pendant le traitement."}, {"id": "session", "lb": "Une session ouverte sur l’écran, poste abandonné", "risque": true, "ex": "On verrouille sa session à chaque départ du poste."}];const ci=document.getElementById('cibles');let n=0;
 OBJ.forEach(o=>{const d=document.createElement('div');d.id='c_'+o.id;d.textContent=o.lb;ci.appendChild(d)});
 document.querySelectorAll('.obj').forEach(g=>g.addEventListener('click',()=>{if(document.getElementById('scene').classList.contains('fige'))return;
@@ -134,5 +141,5 @@ function valider(){document.getElementById('scene').classList.add('fige');let r=
  const v=document.getElementById('valider');v.disabled=true;v.textContent='Exercice validé';v.classList.add('valide');
  document.getElementById('fin').style.display='block';
  document.getElementById('bilan').textContent=(r?('Vous avez trouvé '+n+' éléments sur 8 ; ceux qui manquent clignotent dans la scène. '):'Les 8 éléments sont trouvés. ')+'Retenez les quatre risques : mot de passe écrit, dossier laissé ouvert, téléphone personnel, session non verrouillée.';
- document.getElementById('rejouer').style.display='inline-flex';}</script>
+ document.getElementById('rejouer').style.display='inline-flex';tmkPartie(n,8);}</script>
 </body></html>
